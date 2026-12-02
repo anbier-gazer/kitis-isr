@@ -8,7 +8,6 @@ h1 { font-size: 24px; letter-spacing: -0.01em; }
   display: flex;
   flex-direction: column;
   gap: 10px;
-  /* TODO: gap, чтобы карточки не слипались (≥10px) */
 }
 
 .lesson-card {
@@ -16,17 +15,7 @@ h1 { font-size: 24px; letter-spacing: -0.01em; }
   border-left: 5px solid var(--subject-color);
   border-radius: 12px; padding: 14px 18px;
 
-  background: linear-gradient(90deg, color-mix(in srgb, var(--subject-color) 15%, #F4F5F7) 45%, #F4F5F7 100%);
-  /*
-    ^взято с поиска по миксингу цветов в css (ИИ)
-    F4F5F7 - цвет фона в стиле
-  */
-  /* TODO по README:
-     - display: flex; align-items: center; gap: 14px;
-     - border-left: 5px solid var(--subject-color);
-     - border-radius: 12px; padding: 14px 18px;
-     - background: linear-gradient(90deg, ОТТЕНК 0%, ОТТЕНК-СВЕТЛЕЕ 45%, #FFFFFF 100%);
-       (оттенки — готовые значения из таблицы README) */
+  background: linear-gradient(90deg, color-mix(in srgb, var(--subject-color) 22%, #F4F5F7), #F4F5F7 100%);
 }
 
 
@@ -38,11 +27,9 @@ h1 { font-size: 24px; letter-spacing: -0.01em; }
   border: 1px solid #E3E6EB;
   color: var(--subject-color);
   font-weight: 700;
-  text-align: center;
-  padding-top: 13px;
-  
-  /* TODO: 40×40, border-radius 10px, белый фон, border 1px solid #E3E6EB,
-     color: var(--subject-color); font-weight: 700; центрирование через flex */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .lesson-subject { font-weight: 600; }
