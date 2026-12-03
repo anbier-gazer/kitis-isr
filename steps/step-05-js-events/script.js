@@ -4,6 +4,114 @@
 var FAV_KEY = 'kitis-de:fav';
 var GROUP = 'ИСр24-1';
 
+function renderDay(dayIndex) {
+  var day = SCHEDULE.days[dayIndex];
+  if (!day || !day.lessons.length) {
+    document.getElementById('app').innerHTML = '<h2 class="day-title">' + "Пар нет" + '</h2>';
+    return;
+  }
+
+  var cards = day.lessons.map(function (l) {
+    var room = l.room === null ? 'Дистант' : 'ауд. ' + l.room;
+    return '<div class="lesson-card" style="--subject-color:' + l.color + ';">' +
+      '<span class="lesson-num">' + l.badge + '</span>' +
+      '<div><div class="lesson-subject">' + l.subject + '</div>' +
+      '<div class="lesson-meta">' + l.start + '–' + l.end + ' · ' + l.teacher + ' · ' + room + '</div></div>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('app').innerHTML = '<h2 class="day-title">' + day.weekday + '</h2>' + cards;
+}
+
+// 2
+function selectDay(i) {
+    const bts = document.querySelectorAll(".day-btn");
+    bts.forEach(function(bt, j) {
+        bt.classList.remove("active");
+    });
+    bts[i].classList.add("active");
+    renderDay(i);
+}
+
+// 3
+const bts = document.querySelectorAll(".day-btn");
+bts.forEach(function(bt, i) {
+    bt.addEventListener("click", function(ev) {
+        selectDay(bt.getAttribute("data-day"));
+    });
+});
+
+// 4 favs
+function updateFav(isNotOnLoad) {
+    if (isNotOnLoad) {
+        if (localStorage[FAV_KEY] === GROUP) {
+            localStorage.removeItem(FAV_KEY);
+        } else {
+            localStorage.setItem(FAV_KEY, GROUP);
+        }
+    }
+    const toggle = localStorage[FAV_KEY] === GROUP ? true : false;
+    bt.setAttribute("aria-pressed", toggle);
+    bt.textContent = toggle ? "★ В избранном" : "☆ В избранное";
+}
+
+// 5 thing; returns current date or ?now if provided
+function hasNowParam() {
+    return new URLSearchParams(location.search).get("now");
+}
+function getNow() {
+    let blow = hasNowParam();
+    return new Date(blow);
+}
+
+function tick() {
+    const cards = document.querySelectorAll(".lesson-card");
+    cards.forEach(function(card) {
+        card.classList.remove("current");
+    });
+
+    const date = getNow();
+    const time = 60 * (date.getHours() * 60 + date.getMinutes()) + date.getSeconds();
+    
+    const metas = document.querySelectorAll(".lesson-meta");
+    metas.forEach(function(meta, i) {
+        // we processing metas!!!
+        let tsub = meta.textContent.substring(0, 11); // tsub = "8:30-10:00" (WRONG DASH –)
+        tsub = tsub.split("–"); // tsub = ["08:30", "10:00"];
+        //console.log(tsub[0]);
+        let start = tsub[0].split(":"); // start = ["08", "30"]
+        start = 60 * (Number(start[0]) * 60 + Number(start[1]));
+
+        let end = tsub[1].split(":");
+        end = 60 * (Number(end[0] * 60 + Number(end[1]))); // seconds
+
+        //console.log(start.toString() + " <= " + time.toString() + " < " + end.toString());
+        if (start <= time && time < end) {
+            //console.log(meta);
+            const timer = document.getElementById("timer");
+            timer.textContent = "До конца пары: " + Math.ceil((end - time) / 60) + ' мин';
+            //console.log(end - time);
+            cards[i].classList.add("current");
+        }
+    });
+}
+
+// on load thingamabob
+const bt = document.getElementById("fav-btn");
+bt.addEventListener("click", updateFav);
+
+const now = getNow();
+if (hasNowParam()) {
+    selectDay(now.getDay() - 1);
+} else {
+    selectDay(0);
+}
+
+updateFav(false);
+
+tick();
+setInterval(tick, 1000);
+
 // TODO 1: renderDay(dayIndex) — из шага 4 (.lesson-card, .lesson-num = badge, «Дистант», «Пар нет»).
 
 // TODO 2: selectDay(i): снять .active со всех .day-btn, поставить нужной, вызвать renderDay(i).
