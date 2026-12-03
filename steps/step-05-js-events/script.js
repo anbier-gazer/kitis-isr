@@ -27,19 +27,15 @@ function renderDay(dayIndex) {
 function selectDay(i) {
     const bts = document.querySelectorAll(".day-btn");
     bts.forEach(function(bt, j) {
-        bt.classList.remove("active");
+        if (Number(i) === j) {
+            bt.classList.add("active");
+        } else {
+            bt.classList.remove("active");
+        }
     });
-    bts[i].classList.add("active");
+    //bts[i].classList.add("active");
     renderDay(i);
 }
-
-// 3
-const bts = document.querySelectorAll(".day-btn");
-bts.forEach(function(bt, i) {
-    bt.addEventListener("click", function(ev) {
-        selectDay(bt.getAttribute("data-day"));
-    });
-});
 
 // 4 favs
 function updateFav(isNotOnLoad) {
@@ -52,6 +48,7 @@ function updateFav(isNotOnLoad) {
     }
     const toggle = localStorage[FAV_KEY] === GROUP ? true : false;
     bt.setAttribute("aria-pressed", toggle);
+    // bt.ariaPressed ??
     bt.textContent = toggle ? "★ В избранном" : "☆ В избранное";
 }
 
@@ -73,17 +70,33 @@ function tick() {
     const date = getNow();
     const time = 60 * (date.getHours() * 60 + date.getMinutes()) + date.getSeconds();
     
+    const bts = document.querySelectorAll(".day-btn");
+    let dayIndex = 0;
+    bts.forEach(function(bt, i) {
+        if (bt.classList.contains("active")) {
+            dayIndex = i;
+            return;
+        }
+    });
+    
+    if (date.getDay() - 1 !== dayIndex) {
+        // dont highlight current lesson if it is of wrong day
+        const timer = document.getElementById("timer");
+        timer.textContent = "";
+        return;
+    }
+
     const metas = document.querySelectorAll(".lesson-meta");
     metas.forEach(function(meta, i) {
         // we processing metas!!!
-        let tsub = meta.textContent.substring(0, 11); // tsub = "8:30-10:00" (WRONG DASH –)
-        tsub = tsub.split("–"); // tsub = ["08:30", "10:00"];
+        let tsub = meta.textContent.substring(0, 11); // tsub = "8:30-10:00"
+        tsub = tsub.split("–"); // tsub = ["08:30", "10:00"]; wrong dash!!   - vs –
         //console.log(tsub[0]);
         let start = tsub[0].split(":"); // start = ["08", "30"]
-        start = 60 * (Number(start[0]) * 60 + Number(start[1]));
+        start = 60 * (Number(start[0]) * 60 + Number(start[1])); // convert to seconds
 
         let end = tsub[1].split(":");
-        end = 60 * (Number(end[0] * 60 + Number(end[1]))); // seconds
+        end = 60 * (Number(end[0] * 60 + Number(end[1])));
 
         //console.log(start.toString() + " <= " + time.toString() + " < " + end.toString());
         if (start <= time && time < end) {
@@ -97,6 +110,16 @@ function tick() {
 }
 
 // on load thingamabob
+// 3
+const bts = document.querySelectorAll(".day-btn");
+bts.forEach(function(bt, i) {
+    bt.addEventListener("click", function(ev) {
+        //selectDay(i);
+        selectDay(bt.getAttribute("data-day"));
+        tick(); // not mentioned but useful i think to not wait 1s
+    });
+});
+
 const bt = document.getElementById("fav-btn");
 bt.addEventListener("click", updateFav);
 
